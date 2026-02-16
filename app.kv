@@ -1,0 +1,296 @@
+#:import dp kivy.metrics.dp 
+
+ScreenManager:
+    LoginScreen:
+    DPScreen:
+    FormateurScreen:
+    SaisieNotesScreen:
+    SuiviModulesScreen:
+
+
+# ================= LOGIN SCREEN =================
+<LoginScreen>:
+    name: "login_screen"
+    MDFloatLayout:
+        md_bg_color: 0, 0, 0, 1
+
+        MDLabel:
+            text: "Gestion Scolarité - Pôle Digital Développement"
+            halign: "center"
+            pos_hint: {"center_y": 0.8}
+            font_style: "H5"
+            bold: True
+
+        MDTextField:
+            id: username
+            hint_text: "Nom d'utilisateur"
+            mode: "rectangle"
+            size_hint_x: 0.4
+            pos_hint: {"center_x": 0.5, "center_y": 0.6}
+
+        MDTextField:
+            id: password
+            hint_text: "Mot de passe"
+            mode: "rectangle"
+            password: True
+            size_hint_x: 0.4
+            pos_hint: {"center_x": 0.5, "center_y": 0.5}
+
+        MDRaisedButton:
+            text: "Se connecter"
+            size_hint_x: 0.4
+            md_bg_color: (0, 0.4, 0.7, 1)
+            pos_hint: {"center_x": 0.5, "center_y": 0.4}
+            on_release:
+                root.do_login(username.text, password.text)
+
+        MDLabel:
+            id: msg
+            text: ""
+            theme_text_color: "Error"
+            halign: "center"
+            pos_hint: {"center_y": 0.3}
+
+
+# ================= DIRECTEUR PÉDAGOGIQUE =================
+<DPScreen>:
+    name: "dp_screen"
+    MDBoxLayout:
+        orientation: "vertical"
+
+        MDTopAppBar:
+            title: "Interface Directeur Pédagogique"
+            elevation: 10
+            md_bg_color: app.theme_cls.primary_color
+            specific_text_color: 1, 1, 1, 1
+
+        MDTabs:
+            id: tabs
+            tab_bar_height: dp(45)
+            background_color: (0.1, 0.1, 0.1, 1)
+            text_color_active: 1, 1, 1, 1
+
+            # ---------- STAGIAIRES ----------
+            Tab:
+                title: "Stagiaires"
+                BoxLayout:
+                    orientation: "vertical"
+                    padding: dp(10)
+                    spacing: dp(10)
+
+                    MDBoxLayout:
+                        orientation: "horizontal"
+                        spacing: dp(10)
+                        size_hint_y: None
+                        height: dp(50)
+
+                        MDRaisedButton:
+                            text: "Ajouter Stagiaire"
+                            size_hint_x: 0.4
+                            md_bg_color: (0, 0.4, 0.7, 1)
+                            on_release: root.ajouter_stagiaire_popup()
+
+                        MDRaisedButton:
+                            text: "Filtrer par Filière"
+                            size_hint_x: 0.4
+                            md_bg_color: (0.2, 0.5, 0.2, 1)
+                            on_release: root.filtrer_stagiaires_popup()
+
+                    ScrollView:
+                        MDList:
+                            id: liste_stagiaires
+
+            # ---------- GROUPES ----------
+            Tab:
+                title: "Groupes"
+                BoxLayout:
+                    orientation: "vertical"
+                    padding: dp(10)
+                    spacing: dp(10)
+
+                    ScrollView:
+                        MDList:
+                            id: liste_groupes
+
+            # ---------- FORMATEURS ----------
+            Tab:
+                title: "Formateurs"
+                BoxLayout:
+                    orientation: "vertical"
+                    padding: dp(10)
+                    spacing: dp(10)
+
+                    MDBoxLayout:
+                        size_hint_y: None
+                        height: dp(50)
+                        spacing: dp(10)
+
+                        MDRaisedButton:
+                            text: "Ajouter Formateur"
+                            md_bg_color: (0, 0.4, 0.7, 1)
+                            on_release: root.ajouter_formateur_popup()
+
+                    ScrollView:
+                        MDList:
+                            id: liste_formateurs
+
+        # ---------- DÉCONNEXION ----------
+        MDBoxLayout:
+            size_hint_y: None
+            height: dp(50)
+            md_bg_color: (0.4, 0, 0, 1)
+            MDRaisedButton:
+                text: "Déconnexion"
+                pos_hint: {"center_x": .5}
+                on_release:
+                    app.root.current = "login_screen"
+
+
+
+
+# ================= FORMATEUR SCREEN =================
+<FormateurScreen>:
+    name: "formateur_screen"
+    MDBoxLayout:
+        orientation: "vertical"
+
+        MDTopAppBar:
+            title: "Interface Formateur"
+            md_bg_color: app.theme_cls.primary_color
+            specific_text_color: 1, 1, 1, 1
+            right_action_items: [["logout", lambda x: app.logout()]]
+
+        MDTabs:
+            id: tabs
+            tab_bar_height: dp(45)
+            background_color: (0.1, 0.1, 0.1, 1)
+
+            # -------- TAB 1 : GESTION DES NOTES --------
+            Tab:
+                title: "Gestion des Notes"
+                MDBoxLayout:
+                    orientation: "vertical"
+                    padding: dp(20)
+                    spacing: dp(10)
+
+                    MDLabel:
+                        text: "🔹 Sélectionnez un groupe et un module :"
+                        halign: "center"
+                        theme_text_color: "Primary"
+
+                    MDBoxLayout:
+                        spacing: dp(10)
+                        size_hint_y: None
+                        height: dp(50)
+
+                        MDTextField:
+                            id: groupe_field
+                            hint_text: "Nom du groupe"
+                            mode: "rectangle"
+
+                        MDTextField:
+                            id: module_field
+                            hint_text: "Nom du module"
+                            mode: "rectangle"
+
+                        MDRaisedButton:
+                            text: "Afficher Stagiaires"
+                            md_bg_color: (0, 0.4, 0.7, 1)
+                            on_release: root.afficher_stagiaires()
+
+                    ScrollView:
+                        MDList:
+                            id: liste_notes
+
+                    MDRaisedButton:
+                        text: "Valider les Notes Finales"
+                        md_bg_color: (0, 0.6, 0.3, 1)
+                        pos_hint: {"center_x": 0.5}
+                        size_hint_x: 0.6
+                        on_release: root.valider_notes_finales()
+
+
+            # -------- TAB 2 : SUIVI D'AVANCEMENT --------
+            Tab:
+                title: "Suivi de l’Avancement"
+                MDBoxLayout:
+                    orientation: "vertical"
+                    padding: dp(20)
+                    spacing: dp(15)
+
+                    MDLabel:
+                        text: "📊 Suivi de l’avancement des modules"
+                        halign: "center"
+                        theme_text_color: "Primary"
+
+                    ScrollView:
+                        MDList:
+                            id: liste_modules
+
+                    MDRaisedButton:
+                        text: "Mettre à jour les heures réalisées"
+                        md_bg_color: (0, 0.5, 0.4, 1)
+                        size_hint_x: 0.6
+                        pos_hint: {"center_x": 0.5}
+                        on_release: root.mettre_a_jour_heures()
+
+        MDBoxLayout:
+            size_hint_y: None
+            height: dp(50)
+            md_bg_color: (0.4, 0, 0, 1)
+            MDRaisedButton:
+                text: "Déconnexion"
+                pos_hint: {"center_x": .5}
+                on_release: app.logout()
+
+
+# ================= SAISIE DES NOTES =================
+<SaisieNotesScreen>:
+    name: "saisie_notes_screen"
+    MDBoxLayout:
+        orientation: "vertical"
+        padding: dp(20)
+        spacing: dp(10)
+
+        MDTopAppBar:
+            title: "Saisie des Notes"
+            md_bg_color: app.theme_cls.primary_color
+            specific_text_color: 1, 1, 1, 1
+            left_action_items: [["arrow-left", lambda x: app.back_to_formateur()]]
+
+        ScrollView:
+            MDList:
+                id: notes_list
+
+        MDRaisedButton:
+            text: "Enregistrer toutes les Notes"
+            md_bg_color: (0, 0.4, 0.7, 1)
+            pos_hint: {"center_x": 0.5}
+            size_hint_x: 0.6
+            on_release: root.save_all_notes()
+
+
+# ================= SUIVI DES MODULES =================
+<SuiviModulesScreen>:
+    name: "suivi_modules_screen"
+    MDBoxLayout:
+        orientation: "vertical"
+        padding: dp(20)
+        spacing: dp(10)
+
+        MDTopAppBar:
+            title: "Avancement des Modules"
+            md_bg_color: app.theme_cls.primary_color
+            specific_text_color: 1, 1, 1, 1
+            left_action_items: [["arrow-left", lambda x: app.back_to_formateur()]]
+
+        ScrollView:
+            MDList:
+                id: avancement_list
+
+        MDRaisedButton:
+            text: "Retour"
+            md_bg_color: (0.4, 0, 0, 1)
+            pos_hint: {"center_x": 0.5}
+            size_hint_x: 0.6
+            on_release: app.back_to_formateur()
